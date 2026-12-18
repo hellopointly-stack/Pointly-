@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pointly</title>
+<meta name="claude:search" content="Coffee shop website template for Pointly with a photo hero, seasonal favourites cards, a story section, a tabbed menu, a 5-stamp loyalty card and opening hours. Warm espresso and cream look, similar to a specialty coffee roaster landing page. Photos and text are swapped from one settings block.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6eee3;--ink:#2a1d17;--sub:#6b5a4f;--brown:#8a5434;--dark:#2a1d17;--on-dark:#f6eee3;--line:#2a1d1733;--card:#fffaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b130f;--ink:#f3e9dc;--sub:#b9a898;--brown:#d19a6a;--dark:#0f0a08;--on-dark:#f3e9dc;--line:#f3e9dc33;--card:#261b15}}
+:root[data-theme="dark"]{--bg:#1b130f;--ink:#f3e9dc;--sub:#b9a898;--brown:#d19a6a;--dark:#0f0a08;--on-dark:#f3e9dc;--line:#f3e9dc33;--card:#261b15}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "DM Sans",Arial,sans-serif}
+h1,h2,h3,.serif{font-family:Newsreader,Georgia,serif;font-weight:600;margin:0;line-height:1.05}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--brown);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+.ph{background-image:var(--img,none),linear-gradient(135deg,#c9a27a,#6b4630);background-size:cover;background-position:center}
+.hero{--ov:linear-gradient(90deg,var(--bg) 0%,var(--bg) 32%,transparent 78%);background-image:var(--ov),var(--img,none),linear-gradient(135deg,#d9b98f,#7a5238);background-size:cover;background-position:center right;min-height:620px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;flex-wrap:wrap;gap:10px}
+nav .serif{font-size:26px;letter-spacing:.04em}
+nav a{text-decoration:none;font-size:15px;margin-left:20px}
+.pill{display:inline-block;background:var(--dark);color:var(--on-dark);border:0;padding:13px 24px;border-radius:999px;font:600 16px "DM Sans",Arial,sans-serif;text-decoration:none;cursor:pointer}
+nav .pill{margin-left:20px}
+.hero h1{font-size:clamp(54px,10vw,104px);letter-spacing:-.025em;margin-top:60px}
+.hero h1 em{font-style:normal;color:var(--brown)}
+.hero p.sub{max-width:30ch;font-size:19px;color:var(--sub);margin:22px 0 28px}
+.stats{display:flex;gap:28px;margin-top:48px;flex-wrap:wrap}
+.stats div{border-left:1.5px solid var(--ink);padding-left:12px;font-size:14px;color:var(--sub)}
+.stats b{display:block;color:var(--ink);font-size:17px}
+.status{display:inline-flex;align-items:center;gap:8px;margin-left:16px;font-size:15px}
+.dot{width:10px;height:10px;border-radius:50%;background:#999}.dot.on{background:#2fa66a}
+section{padding:60px 0}
+h2{font-size:clamp(34px,6vw,52px);letter-spacing:-.01em;margin-bottom:10px}
+.lead{color:var(--sub);max-width:46ch;margin:0 0 28px}
+.favs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.fav{position:relative;height:300px;border-radius:14px;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:18px}
+.fav::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#000000b3)}
+.fav>*{position:relative}
+.fav small{font-size:13px;opacity:.85}
+.fav h3{font-size:24px;margin:2px 0 4px}
+.fav .d{font-size:14px;opacity:.9}
+.fav .pr{font-weight:600;margin-top:8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.tabs button{font:600 15px "DM Sans",Arial,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:999px;padding:8px 18px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.item{display:flex;gap:14px;align-items:baseline;padding:13px 0;border-bottom:1px dotted var(--line)}
+.item h3{font-size:21px}.item .d{color:var(--sub);font-size:15px;flex:1}.item .p{font-weight:600}
+.story{display:grid;grid-template-columns:1fr 1fr;background:var(--dark);color:var(--on-dark);border-radius:14px;overflow:hidden}
+.story .t{padding:44px 36px}
+.story p{opacity:.85;max-width:38ch}
+.story .ph{min-height:320px}
+.pill.light{background:var(--on-dark);color:var(--dark)}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;padding:34px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:40px}
+.feats b{display:block}.feats span{color:var(--sub);font-size:15px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.panel{background:var(--dark);color:var(--on-dark);padding:28px;border-radius:14px}
+.panel h3{font-size:28px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff22}.row.today{font-weight:600}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.stamp{aspect-ratio:1;border-radius:50%;border:2.5px dashed currentColor;display:grid;place-items:center;font-size:26px;opacity:.55}
+.stamp.on{background:#e3b07a;color:#2a1d17;border:2.5px solid #e3b07a;opacity:1}
+.panel p{margin:0 0 14px}
+.panel .pill{background:#e3b07a;color:#2a1d17}
+.pinrow{display:none;gap:8px;margin-top:14px}.pinrow.show{display:flex}
+.pinrow input{font:18px "DM Sans",Arial,sans-serif;width:110px;padding:10px;border-radius:8px;border:2px solid currentColor;background:transparent;color:inherit}
+footer{background:var(--dark);color:var(--on-dark);padding:36px 0 50px;font-size:15px}
+footer .serif{font-size:24px;letter-spacing:.04em}
+@media (max-width:760px){.hero{--ov:linear-gradient(180deg,var(--bg) 0%,var(--bg) 46%,transparent 100%);background-position:center bottom;min-height:680px}.story,.cols{grid-template-columns:1fr}.item{flex-wrap:wrap}.item .d{flex-basis:100%;order:3}nav a{margin-left:12px}.status{display:flex;margin:14px 0 0}}
+</style>
+</head>
+<body>
+
+<header class="hero ph" id="hero"><div class="wrap">
+<nav><span class="serif" id="cname"></span><div><a href="#menu">Menu</a><a href="#story">Story</a><a href="#rewards">Rewards</a><a href="#visit">Visit</a></div></nav>
+<h1 id="h1"></h1>
+<p class="sub" id="sub"></p>
+<a class="pill" href="#menu">Explore our menu</a><span class="status"><span class="dot" id="dot"></span><span id="st"></span></span>
+<div class="stats" id="stats"></div>
+</div></header>
+
+<div class="wrap">
+<section id="favs"><h2>Seasonal favourites.</h2><p class="lead" id="favlead"></p><div class="favs" id="favgrid"></div></section>
+<section id="menu" style="padding-top:0"><h2>Full menu.</h2><div class="tabs" id="tabs" role="group" aria-label="Menu categories"></div><div id="list"></div></section>
+<section id="story" style="padding-top:0"><div class="story"><div class="t"><h2 id="sh"></h2><p id="sp"></p><a class="pill light" href="#visit">Visit us</a></div><div class="ph" id="simg"></div></div>
+<div class="feats" id="feats"></div></section>
+<section id="rewards"><div class="cols"><div><h2>Loyalty card.</h2><p class="lead">Get a stamp with every drink. Collect 5 stamps and your next drink is free.</p></div>
+<div class="panel"><div class="stamps" id="stamps"></div><p id="msg"></p><button class="pill" id="staffbtn">Staff: add stamp</button>
+<div class="pinrow" id="pinrow"><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" aria-label="Staff PIN"><button class="pill" id="pinok">Confirm</button></div></div></div></section>
+<section id="visit" style="padding-top:0"><div class="cols"><div class="panel"><h3>Hours</h3><div id="hours"></div></div><div><h2>Find us.</h2><p id="addr"></p></div></div></section>
+</div>
+<footer><div class="wrap"><span class="serif" id="fname"></span><p id="foot"></p></div></footer>
+
+<script>
+/* ===== EDIT THIS BLOCK FOR EACH CAFE =====
+   Photos: upload your own pictures into an "images" folder with these names (jpg). Missing photos show a warm color instead. */
+var CAFE={
+ name:"Pointly",
+ line1:"More than just",line2:"coffee.",
+ sub:"Thoughtfully sourced beans, seasonal flavours and a cozy space to slow down.",
+ hero:"images/hero.jpg", story:"images/story.jpg",
+ stats:[["Fresh beans","roasted every week"],["Open daily","7 am to 5 pm"],["Dog friendly","patio seating"]],
+ favLead:"Crafted with care, using the finest ingredients. There’s something here for every coffee lover.",
+ favs:[
+  {img:"images/latte.jpg",tag:"Coffee",name:"Classic Latte",desc:"Rich. Smooth. Timeless.",price:"4.50"},
+  {img:"images/coldbrew.jpg",tag:"Cold brew",name:"Iced Vanilla",desc:"Cool. Creamy. Refreshing.",price:"5.00"},
+  {img:"images/toast.jpg",tag:"All day",name:"Avocado Toast",desc:"Fresh. Wholesome. Delicious.",price:"8.50"},
+  {img:"images/croissant.jpg",tag:"Bakery",name:"Almond Croissant",desc:"Buttery. Flaky. Irresistible.",price:"4.90"}],
+ menu:{
+  "Coffee":[["Espresso","Double shot, chocolate and orange notes","3.00"],["Flat white","Two shots, silky steamed milk","4.50"],["Latte","Espresso and steamed milk","4.75"],["Cold brew","Steeped 18 hours, over ice","4.50"],["Cortado","Equal parts espresso and warm milk","4.00"]],
+  "Tea & other":[["Hot chocolate","Dark chocolate, whole milk","4.50"],["Chai latte","House-spiced, steamed milk","4.75"],["Matcha latte","Ceremonial grade matcha","5.25"],["Loose-leaf tea","Earl Grey, jasmine green or mint","3.75"]],
+  "Bakery":[["Butter croissant","Baked each morning","3.75"],["Cardamom bun","Sticky, spiced, not too sweet","4.25"],["Banana bread","Toasted, with salted butter","4.00"]],
+  "Toast & eggs":[["Avocado toast","Sourdough, lemon, chili flakes","9.50"],["Egg sandwich","Soft egg, cheddar, brioche","8.50"],["Ricotta toast","Honey, thyme, walnuts","8.00"]]},
+ storyTitle:"A space for good people.",
+ story2:"We started with a simple idea: great coffee brings people together. We’re here to create a welcoming space for meaningful conversations and slower days.",
+ feats:[["Sustainably sourced","Better beans for a better planet."],["Locally roasted","Supporting local growers."],["Cozy spaces","Designed for connection."],["Specialty drinks","Seasonal and creative."]],
+ hours:[[8,16],[7,17],[7,17],[7,17],[7,17],[7,17],[8,16]], /* Sunday to Saturday, 24-hour clock */
+ address:"128 Harbor Street, corner of Harbor and Pine<br>hello@pointly.example · (555) 014-2290",
+ pin:"1234", stamps:5
+};
+/* ===== END OF SETTINGS ===== */
+
+function $(i){return document.getElementById(i)}
+function img(el,src){el.style.setProperty("--img",'url("'+src+'")')}
+$("cname").textContent=$("fname").textContent=CAFE.name;
+document.title=CAFE.name;
+$("h1").innerHTML=CAFE.line1+"<br><em>"+CAFE.line2+"</em>";
+$("sub").textContent=CAFE.sub;
+img($("hero"),CAFE.hero);img($("simg"),CAFE.story);
+$("stats").innerHTML=CAFE.stats.map(function(s){return "<div><b>"+s[0]+"</b>"+s[1]+"</div>"}).join("");
+$("favlead").textContent=CAFE.favLead;
+$("favgrid").innerHTML=CAFE.favs.map(function(f,i){return '<div class="fav ph" id="fav'+i+'"><small>'+f.tag+'</small><h3>'+f.name+'</h3><span class="d">'+f.desc+'</span><span class="pr">$'+f.price+'</span></div>'}).join("");
+CAFE.favs.forEach(function(f,i){img($("fav"+i),f.img)});
+$("sh").textContent=CAFE.storyTitle;$("sp").textContent=CAFE.story2;
+$("feats").innerHTML=CAFE.feats.map(function(s){return "<div><b>"+s[0]+"</b><span>"+s[1]+"</span></div>"}).join("");
+$("addr").innerHTML=CAFE.address;
+$("foot").innerHTML="© 2026 "+CAFE.name+". "+CAFE.address.split("<br>")[0];
+
+var tabs=$("tabs"),list=$("list");
+function show(c){Array.prototype.forEach.call(tabs.children,function(b){b.setAttribute("aria-pressed",b.textContent===c)});
+ list.innerHTML=CAFE.menu[c].map(function(i){return '<div class="item"><h3>'+i[0]+'</h3><span class="d">'+i[1]+'</span><span class="p">$'+i[2]+'</span></div>'}).join("")}
+Object.keys(CAFE.menu).forEach(function(c,k){var b=document.createElement("button");b.textContent=c;b.onclick=function(){show(c)};tabs.appendChild(b);if(!k)show(c)});
+
+var H=CAFE.hours,N=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function f(h){return (h>12?h-12:h)+(h>=12?" pm":" am")}
+var now=new Date(),d=now.getDay(),hr=now.getHours()+now.getMinutes()/60;
+$("hours").innerHTML=[1,2,3,4,5,6,0].map(function(i){return '<div class="row'+(i===d?' today':'')+'"><span>'+N[i]+'</span><span>'+f(H[i][0])+" – "+f(H[i][1])+'</span></div>'}).join("");
+var open=hr>=H[d][0]&&hr<H[d][1];
+$("dot").className="dot"+(open?" on":"");
+$("st").textContent=open?"Open now, until "+f(H[d][1]):"Closed now";
+
+var KEY="stamps-"+CAFE.name.replace(/\W/g,""),GOAL=CAFE.stamps,n=0;
+try{n=Math.min(GOAL,parseInt(localStorage.getItem(KEY),10)||0)}catch(e){}
+var msg=$("msg"),btn=$("staffbtn"),row=$("pinrow"),pin=$("pin");
+function draw(note){var h="";for(var i=0;i<GOAL;i++)h+='<div class="stamp'+(i<n?' on':'')+'">'+(i<n?'\u2615':'')+'</div>';
+ $("stamps").style.gridTemplateColumns="repeat("+GOAL+",1fr)";$("stamps").innerHTML=h;var full=n>=GOAL;
+ msg.textContent=note||(full?"Your free drink is ready. Show this card to staff.":n+" of "+GOAL+" stamps. "+(GOAL-n)+" more for a free drink.");
+ btn.textContent=full?"Staff: redeem free drink":"Staff: add stamp"}
+btn.onclick=function(){row.classList.toggle("show");pin.value="";pin.focus()};
+$("pinok").onclick=function(){if(pin.value!==CAFE.pin){draw("Wrong PIN. Ask staff to try again.");return}
+ n=n>=GOAL?0:n+1;try{localStorage.setItem(KEY,n)}catch(e){}row.classList.remove("show");pin.value="";
+ draw(n===0?"Free drink redeemed. A new card has started.":null)};
+draw();
+</script>
+</body>
+</html>
