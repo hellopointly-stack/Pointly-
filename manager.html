@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manager</title><link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script></head><body>
+<h1>Manager</h1><p class="sub" id="sub"></p>
+<div class="card" id="login"><h2>Login</h2><input id="em" type="email" placeholder="Email" aria-label="Email"> <input id="pw" type="password" placeholder="Password" aria-label="Password"> <button class="btn" id="go">Log in</button></div>
+<p id="err" role="alert"></p>
+<div class="hide" id="app"><div class="card"><h2>New code</h2><button class="btn" id="bs">Give stamp</button><button class="btn" id="br">Redeem free drink</button><div class="big" id="code">------</div><p id="note">The code works once, for 5 minutes.</p></div>
+<div class="card"><h2>Today</h2><div class="grid"><div class="stat"><b id="ts">0</b><span>stamps given</span></div><div class="stat"><b id="tr">0</b><span>free drinks</span></div></div></div><button class="btn" id="out">Log out</button></div>
+<script>
+var F=fb("Manager"),db=F.db;
+function err(t){$("err").textContent=t}
+$("go").onclick=function(){err("");F.auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(function(){err("Wrong email or password, or no internet.")})};
+$("out").onclick=function(){F.auth.signOut().then(function(){location.reload()})};
+function open_(){$("login").classList.add("hide");$("app").classList.remove("hide")}
+var ID,on=false;
+F.auth.onAuthStateChanged(function(u){if(!u)return;
+ db.doc("managers/"+u.uid).get().then(function(m){if(!m.exists){err("This account is not a manager. UID: "+u.uid);$("app").classList.remove("hide");return}
+  ID=m.data().cafe;open_();
+  db.doc("cafes/"+ID).onSnapshot(function(c){on=c.data().active;$("sub").textContent=c.data().name;err(on?"":"This cafe is switched OFF. Contact Pointly.");$("bs").disabled=$("br").disabled=!on});
+  db.collection("logs").where("cafe","==",ID).where("day","==",day()).onSnapshot(function(q){var s=0,r=0;q.forEach(function(d){d.data().type==="stamp"?s++:r++});$("ts").textContent=s;$("tr").textContent=r});
+ }).catch(function(){err("Could not load. Check the rules.")})});
+function make(type){if(!on)return;var c=String(Math.floor(100000+Math.random()*900000));
+ db.doc("codes/"+ID+"_"+c).set({cafe:ID,type:type,used:false,at:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){$("code").textContent=c}).catch(function(){err("Could not make a code. Try again.")})}
+$("bs").onclick=function(){make("stamp")};$("br").onclick=function(){make("redeem")};
+</script></body></html>

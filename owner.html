@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner</title><link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script></head><body>
+<h1>Owner</h1><p class="sub" id="sub"></p>
+<div class="card" id="login"><h2>Login</h2><input id="em" type="email" placeholder="Email" aria-label="Email"> <input id="pw" type="password" placeholder="Password" aria-label="Password"> <button class="btn" id="go">Log in</button></div>
+<p id="err" role="alert"></p>
+<div class="hide" id="app"><div class="card"><div class="grid"><div class="stat"><b id="a1">0</b><span>customers</span></div><div class="stat"><b id="a2">0</b><span>stamps given</span></div><div class="stat"><b id="a3">0</b><span>free drinks</span></div><div class="stat"><b id="a4">0</b><span>stamps today</span></div></div></div>
+<div class="card"><h2>Cafes</h2><table><tbody id="rows"></tbody></table></div>
+<div class="card"><h2>Add cafe</h2><input id="cn" placeholder="Cafe name" aria-label="Cafe name"> <input id="ci" placeholder="cafe-id" aria-label="Cafe ID"> <input id="mu" placeholder="Manager UID" aria-label="Manager UID"> <button class="btn" id="add">Add cafe</button></div>
+<div class="card"><h2>Last 7 days</h2><div class="bars" id="bars"></div><div style="height:26px"></div></div><button class="btn" id="out">Log out</button></div>
+<script>
+var F=fb("Owner"),db=F.db;
+function err(t){$("err").textContent=t}
+$("go").onclick=function(){err("");F.auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(function(){err("Wrong email or password, or no internet.")})};
+$("out").onclick=function(){F.auth.signOut().then(function(){location.reload()})};
+function open_(){$("login").classList.add("hide");$("app").classList.remove("hide")}
+var cafes=[],logs=[],cust=[];
+F.auth.onAuthStateChanged(function(u){if(!u)return;
+ db.doc("owners/"+u.uid).get().then(function(o){if(!o.exists){err("Not an owner yet. Your UID: "+u.uid);$("app").classList.remove("hide");return}
+  open_();[["cafes",function(a){cafes=a}],["logs",function(a){logs=a}],["customers",function(a){cust=a}]].forEach(function(x){
+   db.collection(x[0]).onSnapshot(function(q){x[1](q.docs.map(function(d){var v=d.data();v.id=d.id;return v}));draw()})})
+ }).catch(function(){err("Could not load. Check the rules.")})});
+function draw(){var t=day(),n=function(l,f){return l.filter(f).length},st=function(x){return x.type==="stamp"};
+ $("a1").textContent=cust.length;$("a2").textContent=n(logs,st);$("a3").textContent=logs.length-n(logs,st);$("a4").textContent=n(logs,function(x){return st(x)&&x.day===t});
+ $("rows").innerHTML="";cafes.forEach(function(c){var tr=$("rows").insertRow();
+  tr.insertCell().textContent=c.name+" ("+c.id+")";
+  tr.insertCell().textContent=n(logs,function(x){return x.cafe===c.id&&st(x)})+" stamps";
+  var b=document.createElement("button");b.className="btn";b.textContent=c.active?"ON":"OFF";b.style.opacity=c.active?1:.45;b.setAttribute("aria-pressed",c.active);
+  b.onclick=function(){if(c.active&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Turn off?";return}db.doc("cafes/"+c.id).update({active:!c.active})};
+  tr.insertCell().appendChild(b)});
+ var l=[],mx=1;for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=day(d),v=n(logs,function(x){return st(x)&&x.day===k});mx=Math.max(mx,v);l.push([k.slice(5),v])}
+ $("bars").innerHTML=l.map(function(x){return '<div style="height:'+Math.max(2,x[1]/mx*100)+'%"><small>'+x[0]+'<br>'+x[1]+'</small></div>'}).join("")}
+$("add").onclick=function(){var id=$("ci").value.trim(),name=$("cn").value.trim(),m=$("mu").value.trim();
+ if(!/^[a-z0-9-]+$/.test(id)||!name||!m){err("Fill all three. Cafe ID: small letters, numbers and - only.");return}
+ if(cafes.some(function(c){return c.id===id})){err("This cafe ID already exists.");return}
+ var b=db.batch();b.set(db.doc("cafes/"+id),{name:name,active:true});b.set(db.doc("managers/"+m),{cafe:id});
+ b.commit().then(function(){err("");$("cn").value=$("ci").value=$("mu").value=""}).catch(function(){err("Could not add. Check the rules.")})};
+</script></body></html>

@@ -90,11 +90,16 @@ footer .serif{font-size:24px;letter-spacing:.04em}
 <div class="feats" id="feats"></div></section>
 <section id="rewards"><div class="cols"><div><h2>Loyalty card.</h2><p class="lead">Get a stamp with every drink. Collect 5 stamps and your next drink is free.</p></div>
 <div class="panel"><div class="stamps" id="stamps"></div><p id="msg"></p><button class="pill" id="staffbtn">Staff: add stamp</button>
+<div class="pinrow" id="coderow"><input id="code" inputmode="numeric" maxlength="6" placeholder="Code" aria-label="Code from staff"><button class="pill" id="codeok">Claim</button></div>
 <div class="pinrow" id="pinrow"><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" aria-label="Staff PIN"><button class="pill" id="pinok">Confirm</button></div></div></div></section>
 <section id="visit" style="padding-top:0"><div class="cols"><div class="panel"><h3>Hours</h3><div id="hours"></div></div><div><h2>Find us.</h2><p id="addr"></p></div></div></section>
 </div>
 <footer><div class="wrap"><span class="serif" id="fname"></span><p id="foot"></p></div></footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 /* ===== EDIT THIS BLOCK FOR EACH CAFE =====
    Photos: upload your own pictures into an "images" folder with these names (jpg). Missing photos show a warm color instead. */
@@ -120,11 +125,10 @@ var CAFE={
  feats:[["Sustainably sourced","Better beans for a better planet."],["Locally roasted","Supporting local growers."],["Cozy spaces","Designed for connection."],["Specialty drinks","Seasonal and creative."]],
  hours:[[8,16],[7,17],[7,17],[7,17],[7,17],[7,17],[8,16]], /* Sunday to Saturday, 24-hour clock */
  address:"128 Harbor Street, corner of Harbor and Pine<br>hello@pointly.example · (555) 014-2290",
- pin:"1234", stamps:5
+ stamps:5
 };
 /* ===== END OF SETTINGS ===== */
 
-function $(i){return document.getElementById(i)}
 function img(el,src){el.style.setProperty("--img",'url("'+src+'")')}
 $("cname").textContent=$("fname").textContent=CAFE.name;
 document.title=CAFE.name;
@@ -153,18 +157,33 @@ var open=hr>=H[d][0]&&hr<H[d][1];
 $("dot").className="dot"+(open?" on":"");
 $("st").textContent=open?"Open now, until "+f(H[d][1]):"Closed now";
 
-var KEY="stamps-"+CAFE.name.replace(/\W/g,""),GOAL=CAFE.stamps,n=0;
-try{n=Math.min(GOAL,parseInt(localStorage.getItem(KEY),10)||0)}catch(e){}
+var GOAL=CAFE.stamps,n=0;
 var msg=$("msg"),btn=$("staffbtn"),row=$("pinrow"),pin=$("pin");
 function draw(note){var h="";for(var i=0;i<GOAL;i++)h+='<div class="stamp'+(i<n?' on':'')+'">'+(i<n?'\u2615':'')+'</div>';
  $("stamps").style.gridTemplateColumns="repeat("+GOAL+",1fr)";$("stamps").innerHTML=h;var full=n>=GOAL;
  msg.textContent=note||(full?"Your free drink is ready. Show this card to staff.":n+" of "+GOAL+" stamps. "+(GOAL-n)+" more for a free drink.");
  btn.textContent=full?"Staff: redeem free drink":"Staff: add stamp"}
-btn.onclick=function(){row.classList.toggle("show");pin.value="";pin.focus()};
-$("pinok").onclick=function(){if(pin.value!==CAFE.pin){draw("Wrong PIN. Ask staff to try again.");return}
- n=n>=GOAL?0:n+1;try{localStorage.setItem(KEY,n)}catch(e){}row.classList.remove("show");pin.value="";
- draw(n===0?"Free drink redeemed. A new card has started.":null)};
 draw();
+
+/* Cloud loyalty card: one site for all cafes, open as index.html?cafe=cafe-id */
+var ID=new URLSearchParams(location.search).get("cafe")||"pointly",F=fb("customer"),db=F.db;
+btn.style.display="none";$("coderow").classList.add("show");
+var FULL="Your free drink is ready. Ask staff for a redeem code.",uref;
+db.doc("cafes/"+ID).onSnapshot(function(c){
+ if(!c.exists||!c.data().active){document.body.innerHTML='<p style="padding:40px;text-align:center">This site is currently unavailable.</p>';return}
+ $("cname").textContent=$("fname").textContent=document.title=c.data().name});
+F.auth.onAuthStateChanged(function(u){if(!u){F.auth.signInAnonymously().catch(function(){draw("Could not connect. Try again.")});return}
+ uref=db.doc("customers/"+ID+"_"+u.uid);uref.get().then(function(s){if(s.exists){n=s.data().stamps;draw(n>=GOAL?FULL:null)}})});
+$("codeok").onclick=function(){if(!uref)return;var key=ID+"_"+$("code").value.trim(),cref=db.doc("codes/"+key);
+ db.runTransaction(function(t){return Promise.all([t.get(cref),t.get(uref)]).then(function(r){
+  var c=r[0],u=r[1];if(!c.exists||c.data().used)throw "That code is wrong or used.";
+  var s=u.exists?u.data().stamps:0,red=u.exists?u.data().redeemed:0,type=c.data().type;
+  if(type==="stamp"){if(s>=GOAL)throw "Your card is full. Ask staff to redeem it.";s++}
+  else{if(s<GOAL)throw "You need "+(GOAL-s)+" more stamps first.";s=0;red++}
+  t.update(cref,{used:true});t.set(uref,{cafe:ID,stamps:s,redeemed:red,code:key});
+  t.set(db.doc("logs/"+key),{cafe:ID,type:type,day:day()});return s})})
+ .then(function(s){n=s;$("code").value="";draw(n===0?"Free drink redeemed. A new card has started.":(n>=GOAL?FULL:null))})
+ .catch(function(e){draw(typeof e==="string"?e:"Code expired or could not connect.")})};
 </script>
 </body>
 </html>
