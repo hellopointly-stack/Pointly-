@@ -9,7 +9,10 @@
 <p id="err" role="alert"></p>
 <div class="hide" id="app"><div class="card"><div class="grid"><div class="stat"><b id="a1">0</b><span>customers</span></div><div class="stat"><b id="a2">0</b><span>stamps given</span></div><div class="stat"><b id="a3">0</b><span>free drinks</span></div><div class="stat"><b id="a4">0</b><span>stamps today</span></div></div></div>
 <div class="card"><h2>Cafes</h2><table><tbody id="rows"></tbody></table></div>
-<div class="card"><h2>Add cafe</h2><input id="cn" placeholder="Cafe name" aria-label="Cafe name"> <input id="me" type="email" placeholder="Manager email" aria-label="Manager email"> <button class="btn" id="add">Add cafe</button><p id="done" style="word-break:break-all"></p><button class="btn hide" id="share">Copy manager link</button></div>
+<div class="card"><h2>Add a cafe</h2><input id="ci" placeholder="Cafe ID, e.g. thecup" aria-label="Cafe ID (used in the link)" autocapitalize="none"> <input id="cn" placeholder="Cafe name" aria-label="Cafe name"> <button class="btn" id="add">Add cafe</button>
+<p id="done" role="status" style="word-break:break-all"></p><button class="btn hide" id="share">Copy customer link</button></div>
+<div class="card"><h2>Add a manager login</h2><select id="mc" aria-label="Cafe" style="font-size:18px;padding:12px;border-radius:10px;max-width:260px;width:100%"></select> <input id="me" type="email" placeholder="Manager email" aria-label="Manager email"> <input id="mp" type="text" placeholder="Password (6+)" aria-label="Manager password" autocapitalize="none" autocomplete="off"> <button class="btn" id="addm">Add manager</button>
+<p id="mdone" role="status" style="word-break:break-all"></p><button class="btn hide" id="mshare">Copy manager link</button></div>
 <div class="card"><h2>Last 7 days</h2><div class="bars" id="bars"></div><div style="height:26px"></div></div><button class="btn" id="out">Log out</button></div>
 <script>
 var F=fb("Owner"),db=F.db;
@@ -32,20 +35,29 @@ function draw(){var t=day(),n=function(l,f){return l.filter(f).length},st=functi
   b.onclick=function(){if(c.active&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Turn off?";return}db.doc("cafes/"+c.id).update({active:!c.active})};
   tr.insertCell().appendChild(b)});
  var l=[],mx=1;for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=day(d),v=n(logs,function(x){return st(x)&&x.day===k});mx=Math.max(mx,v);l.push([k.slice(5),v])}
+ var sel=$("mc"),was=sel.value;sel.innerHTML="";cafes.forEach(function(c){sel.add(new Option(c.name+" ("+c.id+")",c.id))});if(cafes.some(function(c){return c.id===was}))sel.value=was;
  $("bars").innerHTML=l.map(function(x){return '<div style="height:'+Math.max(2,x[1]/mx*100)+'%"><small>'+x[0]+'<br>'+x[1]+'</small></div>'}).join("")}
-var link="",maker=fb("maker").auth;
-$("add").onclick=function(){var name=$("cn").value.trim(),mail=$("me").value.trim(),btn=$("add");
- if(!name||!mail){err("Enter cafe name and manager email.");return}
- var id=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"cafe";
- if(cafes.some(function(c){return c.id===id}))id+="-"+Date.now().toString(36).slice(-4);
- btn.disabled=true;err("");
- var pass=Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+var maker=fb("maker").auth;
+function url(p){return new URL(p,location.href).href}
+function copier(id,text,label){var b=$(id);b.textContent=label;b.classList.remove("hide");b.onclick=function(){navigator.clipboard.writeText(text).then(function(){b.textContent="Copied"})}}
+function say(id,msg,link){var p=$(id),a=document.createElement("a");a.href=a.textContent=link;a.target="_blank";p.textContent=msg+" ";p.appendChild(a)}
+$("add").onclick=function(){var id=$("ci").value.trim().toLowerCase(),name=$("cn").value.trim(),btn=$("add"),p=$("done");
+ p.textContent="";$("share").classList.add("hide");
+ if(!/^[a-z0-9-]+$/.test(id)){p.textContent="Cafe ID: use only a-z, 0-9 and -";return}
+ if(!name){p.textContent="Enter the cafe name.";return}
+ btn.disabled=true;var ref=db.doc("cafes/"+id);
+ ref.get().then(function(c){if(c.exists){p.textContent="This ID is already used.";return}
+  return ref.set({name:name,active:true}).then(function(){var link=url("index.html?cafe="+id);
+   say("done","\u2713 Cafe added. Customer link:",link);copier("share",link,"Copy customer link");$("ci").value=$("cn").value=""})
+ }).catch(function(e){p.textContent="Could not add: "+(e.code||e.message)}).then(function(){btn.disabled=false})};
+$("addm").onclick=function(){var cafe=$("mc").value,mail=$("me").value.trim(),pass=$("mp").value,btn=$("addm"),p=$("mdone");
+ p.textContent="";$("mshare").classList.add("hide");
+ if(!cafe){p.textContent="Add a cafe first.";return}
+ if(!mail||pass.length<6){p.textContent="Enter email and a password of 6 or more characters.";return}
+ btn.disabled=true;
  maker.setPersistence("none").then(function(){return maker.createUserWithEmailAndPassword(mail,pass)}).then(function(r){
-  var b=db.batch();b.set(db.doc("cafes/"+id),{name:name,active:true});b.set(db.doc("managers/"+r.user.uid),{cafe:id});
-  return b.commit()}).then(function(){return maker.sendPasswordResetEmail(mail)}).then(function(){
-  var base=location.href.split("owner.html")[0];link=base+"manager.html?email="+encodeURIComponent(mail);
-  $("done").textContent="Cafe is ON. Manager: set a password from the email (check Spam), then open "+link+" . Customer link: "+base+"index.html?cafe="+id;
-  $("share").classList.remove("hide");$("cn").value=$("me").value=""
- }).catch(function(e){err(e.code==="auth/email-already-in-use"?"This email already has an account. Use another email.":"Could not finish: "+(e.code||e.message))}).then(function(){btn.disabled=false;maker.signOut()})};
-$("share").onclick=function(){navigator.clipboard.writeText(link).then(function(){$("share").textContent="Copied"})};
+  return db.doc("managers/"+r.user.uid).set({cafe:cafe}).catch(function(e){return r.user.delete().then(function(){throw e})})
+ }).then(function(){var link=url("manager.html?email="+encodeURIComponent(mail));
+  say("mdone","\u2713 Manager added. Login with this email and password. Manager link:",link);copier("mshare",link,"Copy manager link");$("me").value=$("mp").value=""
+ }).catch(function(e){p.textContent=e.code==="auth/email-already-in-use"?"This email already has an account. Use another email.":"Could not add: "+(e.code||e.message)}).then(function(){btn.disabled=false;return maker.signOut()})};
 </script></body></html>
