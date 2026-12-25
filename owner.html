@@ -9,7 +9,7 @@
 <p id="err" role="alert"></p>
 <div class="hide" id="app"><div class="card"><div class="grid"><div class="stat"><b id="a1">0</b><span>customers</span></div><div class="stat"><b id="a2">0</b><span>stamps given</span></div><div class="stat"><b id="a3">0</b><span>free drinks</span></div><div class="stat"><b id="a4">0</b><span>stamps today</span></div></div></div>
 <div class="card"><h2>Cafes</h2><table><tbody id="rows"></tbody></table></div>
-<div class="card"><h2>Add cafe</h2><input id="cn" placeholder="Cafe name" aria-label="Cafe name"> <input id="ci" placeholder="cafe-id" aria-label="Cafe ID"> <input id="mu" placeholder="Manager UID" aria-label="Manager UID"> <button class="btn" id="add">Add cafe</button></div>
+<div class="card"><h2>Add cafe</h2><input id="cn" placeholder="Cafe name" aria-label="Cafe name"> <input id="me" type="email" placeholder="Manager email" aria-label="Manager email"> <button class="btn" id="add">Add cafe</button><p id="done" style="word-break:break-all"></p><button class="btn hide" id="share">Copy manager link</button></div>
 <div class="card"><h2>Last 7 days</h2><div class="bars" id="bars"></div><div style="height:26px"></div></div><button class="btn" id="out">Log out</button></div>
 <script>
 var F=fb("Owner"),db=F.db;
@@ -33,9 +33,19 @@ function draw(){var t=day(),n=function(l,f){return l.filter(f).length},st=functi
   tr.insertCell().appendChild(b)});
  var l=[],mx=1;for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=day(d),v=n(logs,function(x){return st(x)&&x.day===k});mx=Math.max(mx,v);l.push([k.slice(5),v])}
  $("bars").innerHTML=l.map(function(x){return '<div style="height:'+Math.max(2,x[1]/mx*100)+'%"><small>'+x[0]+'<br>'+x[1]+'</small></div>'}).join("")}
-$("add").onclick=function(){var id=$("ci").value.trim(),name=$("cn").value.trim(),m=$("mu").value.trim();
- if(!/^[a-z0-9-]+$/.test(id)||!name||!m){err("Fill all three. Cafe ID: small letters, numbers and - only.");return}
- if(cafes.some(function(c){return c.id===id})){err("This cafe ID already exists.");return}
- var b=db.batch();b.set(db.doc("cafes/"+id),{name:name,active:true});b.set(db.doc("managers/"+m),{cafe:id});
- b.commit().then(function(){err("");$("cn").value=$("ci").value=$("mu").value=""}).catch(function(){err("Could not add. Check the rules.")})};
+var link="",maker=fb("maker").auth;
+$("add").onclick=function(){var name=$("cn").value.trim(),mail=$("me").value.trim(),btn=$("add");
+ if(!name||!mail){err("Enter cafe name and manager email.");return}
+ var id=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"cafe";
+ if(cafes.some(function(c){return c.id===id}))id+="-"+Date.now().toString(36).slice(-4);
+ btn.disabled=true;err("");
+ var pass=Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+ maker.setPersistence("none").then(function(){return maker.createUserWithEmailAndPassword(mail,pass)}).then(function(r){
+  var b=db.batch();b.set(db.doc("cafes/"+id),{name:name,active:true});b.set(db.doc("managers/"+r.user.uid),{cafe:id});
+  return b.commit()}).then(function(){return maker.sendPasswordResetEmail(mail)}).then(function(){
+  var base=location.href.split("owner.html")[0];link=base+"manager.html?email="+encodeURIComponent(mail);
+  $("done").textContent="Cafe is ON. Manager: set a password from the email (check Spam), then open "+link+" . Customer link: "+base+"index.html?cafe="+id;
+  $("share").classList.remove("hide");$("cn").value=$("me").value=""
+ }).catch(function(e){err(e.code==="auth/email-already-in-use"?"This email already has an account. Use another email.":"Could not finish: "+(e.code||e.message))}).then(function(){btn.disabled=false;maker.signOut()})};
+$("share").onclick=function(){navigator.clipboard.writeText(link).then(function(){$("share").textContent="Copied"})};
 </script></body></html>

@@ -5,7 +5,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script></head><body>
 <h1>Manager</h1><p class="sub" id="sub"></p>
-<div class="card" id="login"><h2>Login</h2><input id="em" type="email" placeholder="Email" aria-label="Email"> <input id="pw" type="password" placeholder="Password" aria-label="Password"> <button class="btn" id="go">Log in</button></div>
+<div class="card" id="login"><h2>Login</h2><input id="em" type="email" placeholder="Email" aria-label="Email"> <input id="pw" type="password" placeholder="Password" aria-label="Password"> <button class="btn" id="go">Log in</button> <button class="btn" id="forgot">Set or reset password</button></div>
 <p id="err" role="alert"></p>
 <div class="hide" id="app"><div class="card"><h2>New code</h2><button class="btn" id="bs">Give stamp</button><button class="btn" id="br">Redeem free drink</button><div class="big" id="code">------</div><p id="note">The code works once, for 5 minutes.</p></div>
 <div class="card"><h2>Today</h2><div class="grid"><div class="stat"><b id="ts">0</b><span>stamps given</span></div><div class="stat"><b id="tr">0</b><span>free drinks</span></div></div></div><button class="btn" id="out">Log out</button></div>
@@ -14,6 +14,8 @@ var F=fb("Manager"),db=F.db;
 function err(t){$("err").textContent=t}
 $("go").onclick=function(){err("");F.auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(function(){err("Wrong email or password, or no internet.")})};
 $("out").onclick=function(){F.auth.signOut().then(function(){location.reload()})};
+$("em").value=new URLSearchParams(location.search).get("email")||"";
+$("forgot").onclick=function(){var m=$("em").value.trim();if(!m){err("Type your email first.");return}F.auth.sendPasswordResetEmail(m).then(function(){err("Email sent. Check Inbox and Spam.")}).catch(function(){err("Could not send. Check the email.")})};
 function open_(){$("login").classList.add("hide");$("app").classList.remove("hide")}
 var ID,on=false;
 F.auth.onAuthStateChanged(function(u){if(!u)return;
