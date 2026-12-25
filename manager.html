@@ -12,7 +12,7 @@
 <script>
 var F=fb("Manager"),db=F.db;
 function err(t){$("err").textContent=t}
-$("go").onclick=function(){err("");F.auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(function(){err("Wrong email or password, or no internet.")})};
+$("go").onclick=function(){err("");F.auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(function(e){err(e.code==="auth/network-request-failed"?"No internet.":"Could not log in. Check email and password. ("+e.code+")")})};
 $("out").onclick=function(){F.auth.signOut().then(function(){location.reload()})};
 $("em").value=new URLSearchParams(location.search).get("email")||"";
 $("forgot").onclick=function(){var m=$("em").value.trim();if(!m){err("Type your email first.");return}F.auth.sendPasswordResetEmail(m).then(function(){err("Email sent. Check Inbox and Spam.")}).catch(function(){err("Could not send. Check the email.")})};

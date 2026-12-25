@@ -4,60 +4,74 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script></head><body>
-<h1>Owner</h1><p class="sub" id="sub"></p>
-<div class="card" id="login"><h2>Login</h2><input id="em" type="email" placeholder="Email" aria-label="Email"> <input id="pw" type="password" placeholder="Password" aria-label="Password"> <button class="btn" id="go">Log in</button></div>
+<h1>Owner Admin</h1><p class="sub">All your cafes. One place.</p>
+<div class="card" id="login"><h2>Owner login</h2><input id="em" type="email" placeholder="Email" aria-label="Email"> <input id="pw" type="password" placeholder="Password" aria-label="Password"> <button class="btn" id="go">Log in</button></div>
 <p id="err" role="alert"></p>
-<div class="hide" id="app"><div class="card"><div class="grid"><div class="stat"><b id="a1">0</b><span>customers</span></div><div class="stat"><b id="a2">0</b><span>stamps given</span></div><div class="stat"><b id="a3">0</b><span>free drinks</span></div><div class="stat"><b id="a4">0</b><span>stamps today</span></div></div></div>
-<div class="card"><h2>Cafes</h2><table><tbody id="rows"></tbody></table></div>
-<div class="card"><h2>Add a cafe</h2><input id="ci" placeholder="Cafe ID, e.g. thecup" aria-label="Cafe ID (used in the link)" autocapitalize="none"> <input id="cn" placeholder="Cafe name" aria-label="Cafe name"> <button class="btn" id="add">Add cafe</button>
-<p id="done" role="status" style="word-break:break-all"></p><button class="btn hide" id="share">Copy customer link</button></div>
-<div class="card"><h2>Add a manager login</h2><select id="mc" aria-label="Cafe" style="font-size:18px;padding:12px;border-radius:10px;max-width:260px;width:100%"></select> <input id="me" type="email" placeholder="Manager email" aria-label="Manager email"> <input id="mp" type="text" placeholder="Password (6+)" aria-label="Manager password" autocapitalize="none" autocomplete="off"> <button class="btn" id="addm">Add manager</button>
-<p id="mdone" role="status" style="word-break:break-all"></p><button class="btn hide" id="mshare">Copy manager link</button></div>
-<div class="card"><h2>Last 7 days</h2><div class="bars" id="bars"></div><div style="height:26px"></div></div><button class="btn" id="out">Log out</button></div>
+<div class="hide" id="app">
+<div class="card"><div class="grid"><div class="stat"><b id="a1">0</b><span>cafes</span></div><div class="stat"><b id="a2">0</b><span>managers</span></div><div class="stat"><b id="a3">0</b><span>customers</span></div><div class="stat"><b id="a4">0</b><span>stamps today</span></div></div></div>
+<div class="card"><h2>Cafes</h2><div id="cafes"></div></div>
+<div class="card"><h2>Menu and details</h2><select id="ec" aria-label="Cafe"></select>
+<label>Address<input id="ad"></label><label>Phone<input id="ph" type="tel"></label>
+<label>Opens at<input id="op" type="time"></label><label>Closes at<input id="cl" type="time"></label>
+<p>Menu (₹)</p><div id="items"></div><button class="btn" id="more">Add item</button> <button class="btn" id="save">Save</button><p id="smsg" role="status"></p></div>
+<div class="card"><h2>Add a cafe</h2><input id="ci" placeholder="Cafe ID, e.g. thecup" aria-label="Cafe ID" autocapitalize="none"> <input id="cn" placeholder="Cafe name" aria-label="Cafe name"> <button class="btn" id="add">Add cafe</button><p id="done" role="status"></p></div>
+<div class="card"><h2>Add a manager login</h2><select id="mc" aria-label="Cafe"></select> <input id="mn" placeholder="Manager name" aria-label="Manager name"> <input id="me" type="email" placeholder="Manager email" aria-label="Manager email" autocomplete="off"> <input id="mp" placeholder="Password (6+)" aria-label="Manager password" autocapitalize="none" autocomplete="off"> <button class="btn" id="addm">Create login</button><p id="mdone" role="status"></p></div>
+<div class="card"><h2>Managers</h2><div id="mlist"></div></div>
+<button class="btn" id="out">Log out</button></div>
 <script>
-var F=fb("Owner"),db=F.db;
+var F=fb("Owner"),db=F.db,maker=fb("maker").auth,cafes=[],mans=[],cust=[],logs=[],shown=null;
 function err(t){$("err").textContent=t}
-$("go").onclick=function(){err("");F.auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(function(){err("Wrong email or password, or no internet.")})};
-$("out").onclick=function(){F.auth.signOut().then(function(){location.reload()})};
-function open_(){$("login").classList.add("hide");$("app").classList.remove("hide")}
-var cafes=[],logs=[],cust=[];
-F.auth.onAuthStateChanged(function(u){if(!u)return;
- db.doc("owners/"+u.uid).get().then(function(o){if(!o.exists){err("Not an owner yet. Your UID: "+u.uid);$("app").classList.remove("hide");return}
-  open_();[["cafes",function(a){cafes=a}],["logs",function(a){logs=a}],["customers",function(a){cust=a}]].forEach(function(x){
-   db.collection(x[0]).onSnapshot(function(q){x[1](q.docs.map(function(d){var v=d.data();v.id=d.id;return v}));draw()})})
- }).catch(function(){err("Could not load. Check the rules.")})});
-function draw(){var t=day(),n=function(l,f){return l.filter(f).length},st=function(x){return x.type==="stamp"};
- $("a1").textContent=cust.length;$("a2").textContent=n(logs,st);$("a3").textContent=logs.length-n(logs,st);$("a4").textContent=n(logs,function(x){return st(x)&&x.day===t});
- $("rows").innerHTML="";cafes.forEach(function(c){var tr=$("rows").insertRow();
-  tr.insertCell().textContent=c.name+" ("+c.id+")";
-  tr.insertCell().textContent=n(logs,function(x){return x.cafe===c.id&&st(x)})+" stamps";
-  var b=document.createElement("button");b.className="btn";b.textContent=c.active?"ON":"OFF";b.style.opacity=c.active?1:.45;b.setAttribute("aria-pressed",c.active);
-  b.onclick=function(){if(c.active&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Turn off?";return}db.doc("cafes/"+c.id).update({active:!c.active})};
-  tr.insertCell().appendChild(b)});
- var l=[],mx=1;for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=day(d),v=n(logs,function(x){return st(x)&&x.day===k});mx=Math.max(mx,v);l.push([k.slice(5),v])}
- var sel=$("mc"),was=sel.value;sel.innerHTML="";cafes.forEach(function(c){sel.add(new Option(c.name+" ("+c.id+")",c.id))});if(cafes.some(function(c){return c.id===was}))sel.value=was;
- $("bars").innerHTML=l.map(function(x){return '<div style="height:'+Math.max(2,x[1]/mx*100)+'%"><small>'+x[0]+'<br>'+x[1]+'</small></div>'}).join("")}
-var maker=fb("maker").auth;
+function why(e){return e.code==="permission-denied"?"Permission denied. Publish the new Firestore rules.":(e.code||e.message)}
 function url(p){return new URL(p,location.href).href}
-function copier(id,text,label){var b=$(id);b.textContent=label;b.classList.remove("hide");b.onclick=function(){navigator.clipboard.writeText(text).then(function(){b.textContent="Copied"})}}
-function say(id,msg,link){var p=$(id),a=document.createElement("a");a.href=a.textContent=link;a.target="_blank";p.textContent=msg+" ";p.appendChild(a)}
-$("add").onclick=function(){var id=$("ci").value.trim().toLowerCase(),name=$("cn").value.trim(),btn=$("add"),p=$("done");
- p.textContent="";$("share").classList.add("hide");
- if(!/^[a-z0-9-]+$/.test(id)){p.textContent="Cafe ID: use only a-z, 0-9 and -";return}
+function el(tag,text,parent){var x=document.createElement(tag);x.textContent=text||"";if(parent)parent.appendChild(x);return x}
+function button(text,parent,fn){var b=el("button",text,parent);b.className="btn";b.onclick=function(){fn(b)};return b}
+function copy(text,label,parent){button(label,parent,function(b){navigator.clipboard.writeText(text).then(function(){b.textContent="Copied"})})}
+function result(id,msg,link,label){var p=$(id);p.textContent=msg+" ";var a=el("a",link,p);a.href=link;a.target="_blank";el("br","",p);copy(link,label,p)}
+$("go").onclick=function(){err("");F.auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(function(e){err("Could not log in: "+why(e))})};
+$("out").onclick=function(){F.auth.signOut().then(function(){location.reload()})};
+F.auth.onAuthStateChanged(function(u){if(!u)return;
+ db.doc("owners/"+u.uid).get().then(function(o){if(!o.exists){err("Not an owner account. UID: "+u.uid);F.auth.signOut();return}
+  $("login").classList.add("hide");$("app").classList.remove("hide");
+  [["cafes",function(a){cafes=a;drawCafes()}],["managers",function(a){mans=a;drawMans()}],["customers",function(a){cust=a}],["logs",function(a){logs=a}]].forEach(function(x){
+   db.collection(x[0]).onSnapshot(function(q){x[1](q.docs.map(function(d){var v=d.data();v.id=d.id;return v}));counts()},function(e){err(x[0]+": "+why(e))})})
+ }).catch(function(e){err("Could not load: "+why(e))})});
+function counts(){$("a1").textContent=cafes.length;$("a2").textContent=mans.length;$("a3").textContent=cust.length;$("a4").textContent=logs.filter(function(x){return x.type==="stamp"&&x.day===day()}).length}
+function fill(id){var s=$(id),was=s.value;s.innerHTML="";cafes.forEach(function(c){s.add(new Option(c.name+" ("+c.id+")",c.id))});if(cafes.some(function(c){return c.id===was}))s.value=was}
+function drawCafes(){var box=$("cafes");box.innerHTML=cafes.length?"":"No cafes yet.";
+ cafes.forEach(function(c){var r=el("div","",box);r.className="row";el("b",c.name+(c.active?" · ON":" · OFF"),r);el("br","",r);
+  var a=el("a","Open customer page",r);a.href=url("index.html?cafe="+c.id);a.target="_blank";el("br","",r);
+  copy(a.href,"Copy link",r);
+  button(c.active?"Turn off":"Turn on",r,function(){if(c.active&&!confirm("Turn off "+c.name+"?"))return;db.doc("cafes/"+c.id).update({active:!c.active}).catch(function(e){err(why(e))})});
+  button("Edit name",r,function(){var n=prompt("New cafe name",c.name);if(n&&n.trim())db.doc("cafes/"+c.id).update({name:n.trim()}).catch(function(e){err(why(e))})})});
+ fill("ec");fill("mc");drawMans();if($("ec").value!==shown)load()}
+function drawMans(){var box=$("mlist");box.innerHTML=mans.length?"":"No managers yet.";
+ mans.forEach(function(m){var r=el("div","",box);r.className="row";var c=cafes.filter(function(x){return x.id===m.cafe})[0];
+  el("b",m.name||"Manager",r);el("div",(m.email||"UID "+m.id)+" · "+(c?c.name:m.cafe),r);
+  button("Remove",r,function(){if(confirm("Remove this manager?"))db.doc("managers/"+m.id).delete().catch(function(e){err(why(e))})})})}
+function item(i){i=i||{};var r=el("div","",$("items"));r.className="row";
+ [["cat","Category"],["name","Item name"],["price","₹ price"]].forEach(function(f){var x=el("input","",r);x.dataset.k=f[0];x.placeholder=f[1];x.setAttribute("aria-label",f[1]);x.value=i[f[0]]||"";if(f[0]==="price")x.inputMode="decimal"});
+ button("Remove",r,function(){r.remove()})}
+function load(){var c=cafes.filter(function(x){return x.id===$("ec").value})[0]||{};shown=$("ec").value;
+ $("ad").value=c.address||"";$("ph").value=c.phone||"";$("op").value=c.open||"";$("cl").value=c.close||"";$("smsg").textContent="";
+ $("items").innerHTML="";(c.menu||[]).forEach(item);if(!(c.menu||[]).length)item()}
+$("ec").onchange=load;$("more").onclick=function(){item()};
+$("save").onclick=function(){var id=$("ec").value;if(!id)return;
+ var menu=Array.from($("items").children).map(function(r){var o={};r.querySelectorAll("input").forEach(function(x){o[x.dataset.k]=x.value.trim()});return o}).filter(function(o){return o.name});
+ db.doc("cafes/"+id).update({address:$("ad").value.trim(),phone:$("ph").value.trim(),open:$("op").value,close:$("cl").value,menu:menu})
+ .then(function(){$("smsg").textContent="\u2713 Saved. Customers will see it now."}).catch(function(e){$("smsg").textContent="Could not save: "+why(e)})};
+$("add").onclick=function(){var id=$("ci").value.trim().toLowerCase(),name=$("cn").value.trim(),p=$("done"),b=$("add");
+ if(!/^[a-z0-9-]{3,30}$/.test(id)){p.textContent="ID: 3-30 small letters, numbers or - only.";return}
  if(!name){p.textContent="Enter the cafe name.";return}
- btn.disabled=true;var ref=db.doc("cafes/"+id);
+ b.disabled=true;var ref=db.doc("cafes/"+id);
  ref.get().then(function(c){if(c.exists){p.textContent="This ID is already used.";return}
-  return ref.set({name:name,active:true}).then(function(){var link=url("index.html?cafe="+id);
-   say("done","\u2713 Cafe added. Customer link:",link);copier("share",link,"Copy customer link");$("ci").value=$("cn").value=""})
- }).catch(function(e){p.textContent="Could not add: "+(e.code||e.message)}).then(function(){btn.disabled=false})};
-$("addm").onclick=function(){var cafe=$("mc").value,mail=$("me").value.trim(),pass=$("mp").value,btn=$("addm"),p=$("mdone");
- p.textContent="";$("mshare").classList.add("hide");
+  return ref.set({name:name,active:true}).then(function(){result("done","\u2713 Cafe added. Customer link:",url("index.html?cafe="+id),"Copy customer link");$("ci").value=$("cn").value=""})
+ }).catch(function(e){p.textContent="Could not add: "+why(e)}).then(function(){b.disabled=false})};
+$("addm").onclick=function(){var cafe=$("mc").value,name=$("mn").value.trim(),mail=$("me").value.trim(),pass=$("mp").value,p=$("mdone"),b=$("addm");
  if(!cafe){p.textContent="Add a cafe first.";return}
  if(!mail||pass.length<6){p.textContent="Enter email and a password of 6 or more characters.";return}
- btn.disabled=true;
+ b.disabled=true;p.textContent="";
  maker.setPersistence("none").then(function(){return maker.createUserWithEmailAndPassword(mail,pass)}).then(function(r){
-  return db.doc("managers/"+r.user.uid).set({cafe:cafe}).catch(function(e){return r.user.delete().then(function(){throw e})})
- }).then(function(){var link=url("manager.html?email="+encodeURIComponent(mail));
-  say("mdone","\u2713 Manager added. Login with this email and password. Manager link:",link);copier("mshare",link,"Copy manager link");$("me").value=$("mp").value=""
- }).catch(function(e){p.textContent=e.code==="auth/email-already-in-use"?"This email already has an account. Use another email.":"Could not add: "+(e.code||e.message)}).then(function(){btn.disabled=false;return maker.signOut()})};
+  return db.doc("managers/"+r.user.uid).set({cafe:cafe,name:name,email:mail}).catch(function(e){return r.user.delete().then(function(){throw e})})
+ }).then(function(){result("mdone","\u2713 Login created. Email: "+mail+" Password: "+pass+" Link:",url("manager.html?email="+encodeURIComponent(mail)),"Copy manager link");$("mn").value=$("me").value=$("mp").value=""
+ }).catch(function(e){p.textContent=e.code==="auth/email-already-in-use"?"This email already has an account. Use another email.":"Could not create: "+why(e)}).then(function(){b.disabled=false;return maker.signOut()})};
 </script></body></html>

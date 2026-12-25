@@ -21,3 +21,7 @@ td,th{padding:8px 4px;border-bottom:1px solid #ffffff22;text-align:left;font-siz
 a{color:inherit}
 input{width:100%;max-width:260px;margin:4px 0}
 .btn:disabled{opacity:.4}
+select{font:18px "DM Sans",Arial,sans-serif;padding:12px;border-radius:10px;width:100%;max-width:260px}
+label{display:block}label input{display:block}
+.row{padding:10px 0;border-bottom:1px solid #ffffff33;overflow-wrap:anywhere}
+.card p{overflow-wrap:anywhere}

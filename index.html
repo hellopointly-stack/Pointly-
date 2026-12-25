@@ -76,23 +76,19 @@ footer .serif{font-size:24px;letter-spacing:.04em}
 <body>
 
 <header class="hero ph" id="hero"><div class="wrap">
-<nav><span class="serif" id="cname"></span><div><a href="#menu">Menu</a><a href="#story">Story</a><a href="#rewards">Rewards</a><a href="#visit">Visit</a></div></nav>
+<nav><span class="serif" id="cname"></span><div><a href="#menu">Menu</a><a href="#rewards">Rewards</a><a href="#visit">Visit</a></div></nav>
 <h1 id="h1"></h1>
 <p class="sub" id="sub"></p>
-<a class="pill" href="#menu">Explore our menu</a><span class="status"><span class="dot" id="dot"></span><span id="st"></span></span>
-<div class="stats" id="stats"></div>
+<a class="pill" href="#rewards">See rewards</a><span class="status" id="status" hidden><span class="dot" id="dot"></span><span id="st"></span></span>
 </div></header>
 
 <div class="wrap">
-<section id="favs"><h2>Seasonal favourites.</h2><p class="lead" id="favlead"></p><div class="favs" id="favgrid"></div></section>
-<section id="menu" style="padding-top:0"><h2>Full menu.</h2><div class="tabs" id="tabs" role="group" aria-label="Menu categories"></div><div id="list"></div></section>
-<section id="story" style="padding-top:0"><div class="story"><div class="t"><h2 id="sh"></h2><p id="sp"></p><a class="pill light" href="#visit">Visit us</a></div><div class="ph" id="simg"></div></div>
-<div class="feats" id="feats"></div></section>
+<section id="menu" hidden><h2>Menu.</h2><div class="tabs" id="tabs" role="group" aria-label="Menu categories"></div><div id="list"></div></section>
 <section id="rewards"><div class="cols"><div><h2>Loyalty card.</h2><p class="lead">Get a stamp with every drink. Collect 5 stamps and your next drink is free.</p></div>
 <div class="panel"><div class="stamps" id="stamps"></div><p id="msg"></p><button class="pill" id="staffbtn">Staff: add stamp</button>
 <div class="pinrow" id="coderow"><input id="code" inputmode="numeric" maxlength="6" placeholder="Code" aria-label="Code from staff"><button class="pill" id="codeok">Claim</button></div>
 <div class="pinrow" id="pinrow"><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" aria-label="Staff PIN"><button class="pill" id="pinok">Confirm</button></div></div></div></section>
-<section id="visit" style="padding-top:0"><div class="cols"><div class="panel"><h3>Hours</h3><div id="hours"></div></div><div><h2>Find us.</h2><p id="addr"></p></div></div></section>
+<section id="visit" style="padding-top:0" hidden><div class="cols"><div class="panel" id="hbox"><h3>Hours</h3><div id="hours"></div></div><div><h2>Find us.</h2><p id="addr"></p></div></div></section>
 </div>
 <footer><div class="wrap"><span class="serif" id="fname"></span><p id="foot"></p></div></footer>
 
@@ -101,63 +97,32 @@ footer .serif{font-size:24px;letter-spacing:.04em}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
-/* ===== EDIT THIS BLOCK FOR EACH CAFE =====
-   Photos: upload your own pictures into an "images" folder with these names (jpg). Missing photos show a warm color instead. */
-var CAFE={
- name:"Pointly",
- line1:"More than just",line2:"coffee.",
- sub:"Thoughtfully sourced beans, seasonal flavours and a cozy space to slow down.",
- hero:"images/hero.jpg", story:"images/story.jpg",
- stats:[["Fresh beans","roasted every week"],["Open daily","7 am to 5 pm"],["Dog friendly","patio seating"]],
- favLead:"Crafted with care, using the finest ingredients. There’s something here for every coffee lover.",
- favs:[
-  {img:"images/latte.jpg",tag:"Coffee",name:"Classic Latte",desc:"Rich. Smooth. Timeless.",price:"4.50"},
-  {img:"images/coldbrew.jpg",tag:"Cold brew",name:"Iced Vanilla",desc:"Cool. Creamy. Refreshing.",price:"5.00"},
-  {img:"images/toast.jpg",tag:"All day",name:"Avocado Toast",desc:"Fresh. Wholesome. Delicious.",price:"8.50"},
-  {img:"images/croissant.jpg",tag:"Bakery",name:"Almond Croissant",desc:"Buttery. Flaky. Irresistible.",price:"4.90"}],
- menu:{
-  "Coffee":[["Espresso","Double shot, chocolate and orange notes","3.00"],["Flat white","Two shots, silky steamed milk","4.50"],["Latte","Espresso and steamed milk","4.75"],["Cold brew","Steeped 18 hours, over ice","4.50"],["Cortado","Equal parts espresso and warm milk","4.00"]],
-  "Tea & other":[["Hot chocolate","Dark chocolate, whole milk","4.50"],["Chai latte","House-spiced, steamed milk","4.75"],["Matcha latte","Ceremonial grade matcha","5.25"],["Loose-leaf tea","Earl Grey, jasmine green or mint","3.75"]],
-  "Bakery":[["Butter croissant","Baked each morning","3.75"],["Cardamom bun","Sticky, spiced, not too sweet","4.25"],["Banana bread","Toasted, with salted butter","4.00"]],
-  "Toast & eggs":[["Avocado toast","Sourdough, lemon, chili flakes","9.50"],["Egg sandwich","Soft egg, cheddar, brioche","8.50"],["Ricotta toast","Honey, thyme, walnuts","8.00"]]},
- storyTitle:"A space for good people.",
- story2:"We started with a simple idea: great coffee brings people together. We’re here to create a welcoming space for meaningful conversations and slower days.",
- feats:[["Sustainably sourced","Better beans for a better planet."],["Locally roasted","Supporting local growers."],["Cozy spaces","Designed for connection."],["Specialty drinks","Seasonal and creative."]],
- hours:[[8,16],[7,17],[7,17],[7,17],[7,17],[7,17],[8,16]], /* Sunday to Saturday, 24-hour clock */
- address:"128 Harbor Street, corner of Harbor and Pine<br>hello@pointly.example · (555) 014-2290",
- stamps:5
-};
-/* ===== END OF SETTINGS ===== */
-
+/* Cafe name, menu, address and timing come from the owner dashboard */
 function img(el,src){el.style.setProperty("--img",'url("'+src+'")')}
-$("cname").textContent=$("fname").textContent=CAFE.name;
-document.title=CAFE.name;
-$("h1").innerHTML=CAFE.line1+"<br><em>"+CAFE.line2+"</em>";
-$("sub").textContent=CAFE.sub;
-img($("hero"),CAFE.hero);img($("simg"),CAFE.story);
-$("stats").innerHTML=CAFE.stats.map(function(s){return "<div><b>"+s[0]+"</b>"+s[1]+"</div>"}).join("");
-$("favlead").textContent=CAFE.favLead;
-$("favgrid").innerHTML=CAFE.favs.map(function(f,i){return '<div class="fav ph" id="fav'+i+'"><small>'+f.tag+'</small><h3>'+f.name+'</h3><span class="d">'+f.desc+'</span><span class="pr">$'+f.price+'</span></div>'}).join("");
-CAFE.favs.forEach(function(f,i){img($("fav"+i),f.img)});
-$("sh").textContent=CAFE.storyTitle;$("sp").textContent=CAFE.story2;
-$("feats").innerHTML=CAFE.feats.map(function(s){return "<div><b>"+s[0]+"</b><span>"+s[1]+"</span></div>"}).join("");
-$("addr").innerHTML=CAFE.address;
-$("foot").innerHTML="© 2026 "+CAFE.name+". "+CAFE.address.split("<br>")[0];
+img($("hero"),"images/hero.jpg");
+$("h1").innerHTML="More than just<br><em>coffee.</em>";
+$("sub").textContent="Collect a stamp with every drink.";
+function esc(t){return String(t||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function clock(t){var p=t.split(":"),h=+p[0];return(h%12||12)+":"+p[1]+(h>=12?" pm":" am")}
+function paint(c){
+ $("cname").textContent=$("fname").textContent=document.title=c.name;
+ $("foot").textContent="\u00a9 "+new Date().getFullYear()+" "+c.name;
+ var menu=c.menu||[],cats=[];menu.forEach(function(i){var k=i.cat||"Menu";if(cats.indexOf(k)<0)cats.push(k)});
+ $("menu").hidden=!menu.length;$("tabs").innerHTML="";
+ function show(k){Array.prototype.forEach.call($("tabs").children,function(b){b.setAttribute("aria-pressed",b.textContent===k)});
+  $("list").innerHTML=menu.filter(function(i){return(i.cat||"Menu")===k}).map(function(i){return '<div class="item"><h3>'+esc(i.name)+'</h3><span class="d"></span><span class="p">'+(i.price?"\u20b9"+esc(i.price):"")+'</span></div>'}).join("")}
+ cats.forEach(function(k){var b=document.createElement("button");b.textContent=k;b.onclick=function(){show(k)};$("tabs").appendChild(b)});
+ if(cats.length)show(cats[0]);
+ var timed=!!(c.open&&c.close);
+ $("visit").hidden=!(timed||c.address||c.phone);$("hbox").hidden=!timed;$("status").hidden=!timed;
+ $("addr").innerHTML=[esc(c.address),esc(c.phone)].filter(Boolean).join("<br>");
+ if(!timed)return;
+ $("hours").innerHTML='<div class="row"><span>Every day</span><span>'+clock(c.open)+" \u2013 "+clock(c.close)+'</span></div>';
+ var d=new Date(),now=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+ var on=c.open<c.close?now>=c.open&&now<c.close:now>=c.open||now<c.close;
+ $("dot").className="dot"+(on?" on":"");$("st").textContent=on?"Open now, until "+clock(c.close):"Closed now"}
 
-var tabs=$("tabs"),list=$("list");
-function show(c){Array.prototype.forEach.call(tabs.children,function(b){b.setAttribute("aria-pressed",b.textContent===c)});
- list.innerHTML=CAFE.menu[c].map(function(i){return '<div class="item"><h3>'+i[0]+'</h3><span class="d">'+i[1]+'</span><span class="p">$'+i[2]+'</span></div>'}).join("")}
-Object.keys(CAFE.menu).forEach(function(c,k){var b=document.createElement("button");b.textContent=c;b.onclick=function(){show(c)};tabs.appendChild(b);if(!k)show(c)});
-
-var H=CAFE.hours,N=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-function f(h){return (h>12?h-12:h)+(h>=12?" pm":" am")}
-var now=new Date(),d=now.getDay(),hr=now.getHours()+now.getMinutes()/60;
-$("hours").innerHTML=[1,2,3,4,5,6,0].map(function(i){return '<div class="row'+(i===d?' today':'')+'"><span>'+N[i]+'</span><span>'+f(H[i][0])+" – "+f(H[i][1])+'</span></div>'}).join("");
-var open=hr>=H[d][0]&&hr<H[d][1];
-$("dot").className="dot"+(open?" on":"");
-$("st").textContent=open?"Open now, until "+f(H[d][1]):"Closed now";
-
-var GOAL=CAFE.stamps,n=0;
+var GOAL=5,n=0;
 var msg=$("msg"),btn=$("staffbtn"),row=$("pinrow"),pin=$("pin");
 function draw(note){var h="";for(var i=0;i<GOAL;i++)h+='<div class="stamp'+(i<n?' on':'')+'">'+(i<n?'\u2615':'')+'</div>';
  $("stamps").style.gridTemplateColumns="repeat("+GOAL+",1fr)";$("stamps").innerHTML=h;var full=n>=GOAL;
@@ -171,7 +136,7 @@ btn.style.display="none";$("coderow").classList.add("show");
 var FULL="Your free drink is ready. Ask staff for a redeem code.",uref;
 db.doc("cafes/"+ID).onSnapshot(function(c){
  if(!c.exists||!c.data().active){document.body.innerHTML='<p style="padding:40px;text-align:center">This site is currently unavailable.</p>';return}
- $("cname").textContent=$("fname").textContent=document.title=c.data().name});
+ paint(c.data())});
 F.auth.onAuthStateChanged(function(u){if(!u){F.auth.signInAnonymously().catch(function(){draw("Could not connect. Try again.")});return}
  uref=db.doc("customers/"+ID+"_"+u.uid);uref.get().then(function(s){if(s.exists){n=s.data().stamps;draw(n>=GOAL?FULL:null)}})});
 $("codeok").onclick=function(){if(!uref)return;var key=ID+"_"+$("code").value.trim(),cref=db.doc("codes/"+key);
