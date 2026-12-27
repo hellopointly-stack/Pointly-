@@ -44,7 +44,8 @@ function drawCafes(){var box=$("cafes");box.innerHTML=cafes.length?"":"No cafes 
   copy(a.href,"Copy link",r);
   button("Download QR",r,function(){poster(a.href,c)});
   button(c.active?"Turn off":"Turn on",r,function(){if(c.active&&!confirm("Turn off "+c.name+"?"))return;db.doc("cafes/"+c.id).update({active:!c.active}).catch(function(e){err(why(e))})});
-  button("Edit name",r,function(){var n=prompt("New cafe name",c.name);if(n&&n.trim())db.doc("cafes/"+c.id).update({name:n.trim()}).catch(function(e){err(why(e))})})});
+  button("Edit name",r,function(){var n=prompt("New cafe name",c.name);if(n&&n.trim())db.doc("cafes/"+c.id).update({name:n.trim()}).catch(function(e){err(why(e))})});
+  button("Delete",r,function(){removeCafe(c)}).style.cssText="background:#c0392b;color:#fff"});
  fill("ec");fill("mc");drawMans();if($("ec").value!==shown)load()}
 function poster(link,c){
  if(!window.QRCode){alert("QR could not load. Check your internet and refresh.");return}
@@ -56,6 +57,11 @@ function poster(link,c){
  g.fillStyle="#f6eee3";g.font="600 44px sans-serif";g.fillText("SCAN & COLLECT STAMPS",400,920,720);
  g.fillStyle="#e3b07a";g.font="600 34px sans-serif";g.fillText("5 stamps = 1 free drink",400,980);
  var d=document.createElement("a");d.download=c.id+"-qr-poster.png";d.href=v.toDataURL("image/png");document.body.appendChild(d);d.click();d.remove()}
+function removeCafe(c){
+ var t=prompt("DELETE "+c.name+"? This cannot be undone. Type the cafe ID to confirm: "+c.id);
+ if(t===null)return;if(t.trim().toLowerCase()!==c.id){alert("ID did not match. Nothing was deleted.");return}
+ var b=db.batch();mans.filter(function(m){return m.cafe===c.id}).forEach(function(m){b.delete(db.doc("managers/"+m.id))});
+ b.delete(db.doc("cafes/"+c.id));b.commit().then(function(){alert(c.name+" deleted.")}).catch(function(e){alert("Could not delete: "+why(e))})}
 function drawMans(){var box=$("mlist");box.innerHTML=mans.length?"":"No managers yet.";
  mans.forEach(function(m){var r=el("div","",box);r.className="row";var c=cafes.filter(function(x){return x.id===m.cafe})[0];
   el("b",m.name||"Manager",r);el("div",(m.email||"UID "+m.id)+" · "+(c?c.name:m.cafe),r);
