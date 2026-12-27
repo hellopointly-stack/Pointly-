@@ -51,11 +51,11 @@ function poster(link,c){
  if(!window.QRCode){alert("QR could not load. Check your internet and refresh.");return}
  var h=document.createElement("div");new QRCode(h,{text:link,width:600,height:600,correctLevel:QRCode.CorrectLevel.M});
  var v=document.createElement("canvas"),g=v.getContext("2d");v.width=800;v.height=1050;
- g.fillStyle="#2a1d17";g.fillRect(0,0,800,1050);g.textAlign="center";g.fillStyle="#f6eee3";
- g.font="600 64px Georgia,serif";g.fillText(c.name,400,130,720);
- g.fillStyle="#fff";g.fillRect(80,200,640,640);g.drawImage(h.querySelector("canvas"),100,220,600,600);
- g.fillStyle="#f6eee3";g.font="600 44px sans-serif";g.fillText("SCAN & COLLECT STAMPS",400,920,720);
- g.fillStyle="#e3b07a";g.font="600 34px sans-serif";g.fillText("5 stamps = 1 free drink",400,980);
+ g.fillStyle="#f7ecd6";g.fillRect(0,0,800,1050);g.textAlign="center";g.fillStyle="#3f210f";
+ g.font='64px "Lilita One","Arial Black",sans-serif';g.fillText(c.name.toUpperCase(),400,130,720);
+ g.fillStyle="#a86f06";g.fillRect(60,180,680,680);g.fillStyle="#fff";g.fillRect(80,200,640,640);g.drawImage(h.querySelector("canvas"),100,220,600,600);
+ g.fillStyle="#3f210f";g.font="600 44px sans-serif";g.fillText("SCAN & COLLECT STAMPS",400,930,720);
+ g.fillStyle="#a86f06";g.font="600 34px sans-serif";g.fillText("5 stamps = 1 free drink",400,990);
  var d=document.createElement("a");d.download=c.id+"-qr-poster.png";d.href=v.toDataURL("image/png");document.body.appendChild(d);d.click();d.remove()}
 function removeCafe(c){
  var t=prompt("DELETE "+c.name+"? This cannot be undone. Type the cafe ID to confirm: "+c.id);

@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:wght@400;600&display=swap");
 :root{--bg:#f6eee3;--ink:#2a1d17;--sub:#6b5a4f;--card:#2a1d17;--on:#f6eee3;--acc:#e3b07a}
 @media (prefers-color-scheme:dark){:root{--bg:#1b130f;--ink:#f3e9dc;--sub:#b9a898;--card:#0f0a08;--on:#f3e9dc}}
 *{box-sizing:border-box}
@@ -25,3 +26,11 @@ select{font:18px "DM Sans",Arial,sans-serif;padding:12px;border-radius:10px;widt
 label{display:block}label input{display:block}
 .row{padding:10px 0;border-bottom:1px solid #ffffff33;overflow-wrap:anywhere}
 .card p{overflow-wrap:anywhere}
+/* poster look */
+:root{--bg:#f7ecd6;--ink:#3f210f;--sub:#705640;--card:#fdf6e6;--on:#3f210f;--acc:#a86f06;color-scheme:light}
+h1,.card h2,.stat b,.big{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;text-transform:uppercase}
+h1{font-size:30px}
+.card{border:2px solid var(--ink);box-shadow:5px 5px 0 var(--acc)}
+.btn{background:var(--acc);color:#fff}
+.stat span{color:var(--acc);font-weight:600}
+.row,td,th{border-color:#2e1c1433}
